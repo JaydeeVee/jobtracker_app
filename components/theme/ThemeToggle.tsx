@@ -1,36 +1,37 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 
 import { setTheme, useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 
-function applyTheme(theme: "light" | "dark") {
-  document.documentElement.classList.toggle("dark", theme === "dark");
-  document.documentElement.style.colorScheme = theme;
-}
-
 export function ThemeToggle() {
   const theme = useTheme();
+  const [mounted] = useState(() => false);
+
+  const visualTheme = theme;
 
   useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+    if (!mounted) return;
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+  }, [theme, mounted]);
 
   function toggle() {
-    const next = theme === "dark" ? "light" : "dark";
+    const next = visualTheme === "dark" ? "light" : "dark";
     setTheme(next);
-    applyTheme(next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+    document.documentElement.style.colorScheme = next;
   }
 
   return (
     <button
       type="button"
       role="switch"
-      aria-checked={theme === "dark"}
-      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+      aria-checked={visualTheme === "dark"}
+      aria-label={`Switch to ${visualTheme === "dark" ? "light" : "dark"} mode`}
       onClick={toggle}
       className={cn(
         "relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border border-border bg-card px-1 transition-colors",
@@ -41,7 +42,10 @@ export function ThemeToggle() {
 
       <motion.span
         aria-hidden="true"
-        animate={{ opacity: theme === "dark" ? 0.55 : 1, scale: theme === "dark" ? 0.95 : 1 }}
+        animate={{
+          opacity: visualTheme === "dark" ? 0.55 : 1,
+          scale: visualTheme === "dark" ? 0.95 : 1,
+        }}
         transition={{ type: "spring", stiffness: 500, damping: 35 }}
         className="pointer-events-none absolute left-2 text-muted"
       >
@@ -50,7 +54,10 @@ export function ThemeToggle() {
 
       <motion.span
         aria-hidden="true"
-        animate={{ opacity: theme === "dark" ? 1 : 0.55, scale: theme === "dark" ? 1 : 0.95 }}
+        animate={{
+          opacity: visualTheme === "dark" ? 1 : 0.55,
+          scale: visualTheme === "dark" ? 1 : 0.95,
+        }}
         transition={{ type: "spring", stiffness: 500, damping: 35 }}
         className="pointer-events-none absolute right-2 text-muted"
       >
@@ -59,7 +66,7 @@ export function ThemeToggle() {
 
       <motion.span
         aria-hidden="true"
-        animate={{ x: theme === "dark" ? 24 : 0 }}
+        animate={{ x: visualTheme === "dark" ? 24 : 0 }}
         transition={{ type: "spring", stiffness: 700, damping: 40 }}
         className="inline-block h-6 w-6 rounded-full bg-background shadow-sm ring-1 ring-border"
       />
